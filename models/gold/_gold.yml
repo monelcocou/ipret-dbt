@@ -1,0 +1,146 @@
+version: 2
+
+models:
+  - name: gold_dim_type_pret
+    description: "Types de prêt."
+    columns:
+      - name: id_dim_type_pret
+        description: "Clé technique du type de prêt."
+        data_tests: [unique, not_null]
+
+  - name: gold_dim_statut_pret
+    description: "Statuts de prêt."
+    columns:
+      - name: id_dim_statut_pret
+        description: "Clé technique du statut de prêt."
+        data_tests: [unique, not_null]
+
+  - name: gold_dim_periodicite_remboursement
+    description: "Périodicités de remboursement."
+    columns:
+      - name: id_dim_periodicite_remboursement
+        description: "Clé technique de la périodicité."
+        data_tests: [unique, not_null]
+
+  - name: gold_dim_mode_remboursement
+    description: "Modes de remboursement."
+    columns:
+      - name: id_dim_mode_remboursement
+        description: "Clé technique du mode de remboursement."
+        data_tests: [unique, not_null]
+
+  - name: gold_dim_calendar
+    description: "Calendrier limité à la période couverte par les faits."
+    columns:
+      - name: id_dim_calendar
+        description: "Date au format YYYYMMDD."
+        data_tests: [unique, not_null]
+
+  - name: gold_dim_emprunteur
+    description: "Emprunteurs historisés (SCD2), avec type, statut et géographie à plat."
+    columns:
+      - name: id_dim_emprunteur
+        description: "Clé technique d'une version de l'emprunteur."
+        data_tests: [unique, not_null]
+      - name: code_postal
+        description: "Code postal (facultatif à la saisie)."
+        data_tests:
+          - not_null:
+              config:
+                severity: warn
+
+  - name: gold_fact_pret
+    description: "Un prêt par ligne."
+    columns:
+      - name: id_pret
+        description: "Identifiant du prêt."
+        data_tests: [unique, not_null]
+      - name: id_dim_calendar
+        description: "Date du prêt."
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('gold_dim_calendar')
+                field: id_dim_calendar
+      - name: id_dim_emprunteur
+        description: "Version de l'emprunteur à la date du prêt."
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('gold_dim_emprunteur')
+                field: id_dim_emprunteur
+      - name: id_dim_type_pret
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('gold_dim_type_pret')
+                field: id_dim_type_pret
+      - name: id_dim_statut_pret
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('gold_dim_statut_pret')
+                field: id_dim_statut_pret
+      - name: id_dim_periodicite_remboursement
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('gold_dim_periodicite_remboursement')
+                field: id_dim_periodicite_remboursement
+
+  - name: gold_fact_remboursement
+    description: "Un paiement par ligne, avec les dimensions de son prêt."
+    columns:
+      - name: id_remboursement
+        description: "Identifiant du remboursement."
+        data_tests: [unique, not_null]
+      - name: id_pret
+        description: "Prêt remboursé (dimension dégénérée)."
+      - name: id_dim_calendar
+        description: "Date du remboursement."
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('gold_dim_calendar')
+                field: id_dim_calendar
+      - name: id_dim_mode_remboursement
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('gold_dim_mode_remboursement')
+                field: id_dim_mode_remboursement
+      - name: id_dim_emprunteur
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('gold_dim_emprunteur')
+                field: id_dim_emprunteur
+      - name: id_dim_type_pret
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('gold_dim_type_pret')
+                field: id_dim_type_pret
+      - name: id_dim_statut_pret
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('gold_dim_statut_pret')
+                field: id_dim_statut_pret
+      - name: id_dim_periodicite_remboursement
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('gold_dim_periodicite_remboursement')
+                field: id_dim_periodicite_remboursement
